@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAKEOVER 2026 - Booking Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Base Typography & Neo-Brutalist Utility Tokens */
+        body {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-mono-code {
+            font-family: 'Space Mono', monospace;
+        }
+
+        /* Neo-brutalist solid offset shadows */
+        .brutal-shadow {
+            box-shadow: 4px 4px 0px #111111;
+        }
+        .brutal-shadow-sm {
+            box-shadow: 2.5px 2.5px 0px #111111;
+        }
+        .brutal-shadow-lg {
+            box-shadow: 5px 5px 0px #111111;
+        }
+
+        .brutal-btn {
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .brutal-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #111111;
+        }
+
+        /* Continuous Marquee Animation */
+        @keyframes marqueeScroll {
+            0% {
+                transform: translateX(0%);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+
+        .animate-marquee {
+            display: inline-flex;
+            white-space: nowrap;
+            animation: marqueeScroll 22s linear infinite;
+        }
+
+        /* Filmstrip / Perforated Ticket Frame - Strict Landscape Ratio */
+        .ticket-outer-frame {
+            background-color: #1B3358;
+            padding: 6px 5px;
+            border-radius: 3px;
+            position: relative;
+            aspect-ratio: 2.15 / 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            overflow: hidden;
+        }
+
+        .filmstrip-holes {
+            display: flex;
+            justify-content: space-between;
+            gap: 3.5px;
+            padding: 0 1px;
+            height: 4px;
+            flex-shrink: 0;
+        }
+
+        .filmstrip-hole {
+            height: 4px;
+            flex: 1;
+            background-color: #FFFFFF;
+            border-radius: 0.5px;
+            opacity: 0.94;
+        }
+
+        /* Subtle Guilloche / Wave SVG background pattern for ticket */
+        .ticket-cream-bg {
+            background-color: #F4EFE6;
+            background-image: radial-gradient(circle at 22% 28%, rgba(45, 27, 78, 0.03) 0%, transparent 60%),
+                              repeating-linear-gradient(45deg, rgba(180, 168, 145, 0.05) 0px, rgba(180, 168, 145, 0.05) 1px, transparent 1px, transparent 5px);
+        }
+
+        .ticket-stub-bg {
+            background-color: #E6E0F0;
+        }
+
+        /* Custom Modal Backdrop */
+        .modal-backdrop {
+            background-color: rgba(17, 17, 17, 0.55);
+            backdrop-filter: blur(2px);
+        }
+    </style>
+</head>
+<body class="bg-white text-[#111111] pb-24">
+
+    <!-- Main Mobile-First Container (Centered cleanly on Desktop) -->
+    <div class="max-w-[440px] mx-auto bg-white min-h-screen relative shadow-sm border-x border-gray-100">
+
+        <!-- 1. STICKY TOP HEADER -->
+        <header class="sticky top-0 z-40 bg-white px-4 py-2.5 flex items-center justify-between border-b border-gray-100">
+            <!-- Left: Stylized 'Take OVER 2026' Logo -->
+            <a href="#" class="flex items-center select-none" aria-label="Take OVER 2026 Home">
+                <svg width="142" height="40" viewBox="0 0 165 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Curved Blue Arrow from Take to OVER -->
+                    <path d="M12 15C24 6 42 6 54 14" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round"/>
+                    <path d="M50 10L55 14.5L49 16.5" stroke="#3B82F6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    
+                    <!-- Cursive Blue 'Take' -->
+                    <text x="8" y="29" fill="#3B82F6" font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic" font-weight="700" font-size="18">Take</text>
+                    
+                    <!-- Bold Dark 'OVER' -->
+                    <text x="48" y="28" fill="#18181B" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="15.5" letter-spacing="-0.5">OVER</text>
+                    
+                    <!-- Red '2026' -->
+                    <text x="91" y="28" fill="#E11D48" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="15.5" letter-spacing="-0.5">2026</text>
+                    
+                    <!-- Small Red Grid Squares Top Right -->
+                    <rect x="131" y="9" width="3.5" height="3.5" rx="0.5" fill="#F43F5E"/>
+                    <rect x="136" y="9" width="3.5" height="3.5" rx="0.5" fill="#E11D48"/>
+                    <rect x="141" y="9" width="3.5" height="3.5" rx="0.5" fill="#BE123C"/>
+                    <rect x="136" y="14" width="3.5" height="3.5" rx="0.5" fill="#FDA4AF"/>
+                    <rect x="141" y="14" width="3.5" height="3.5" rx="0.5" fill="#F43F5E"/>
+
+                    <!-- Curved Red Underline -->
+                    <path d="M49 33C75 35.5 108 35 135 31.5" stroke="#E11D48" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </a>
+
+            <!-- Right: Circular Profile Icon + Pill 'Login' Button -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="openModal('loginModal')" class="w-10 h-10 rounded-full border-[1.5px] border-gray-400 flex items-center justify-center text-[#111111] hover:bg-gray-50 transition-colors" aria-label="User Profile">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                </button>
+
+                <a href="https://takeover2026.in/login" class="px-5 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn font-bold text-[14px] text-[#111111] inline-flex items-center justify-center">
+                    Login
+                </a>
+            </div>
+        </header>
+
+        <!-- 2. SCROLLING YELLOW ANNOUNCEMENT TICKER BAR -->
+        <div class="sticky top-[61px] z-30 bg-[#FFC700] border-y-2 border-[#111111] py-2 overflow-hidden select-none">
+            <div class="animate-marquee text-[13px] font-extrabold text-[#111111] tracking-tight">
+                <span class="mx-2">Facing a payment problem? Get your ticket offline at 1. University Campus – in front of Proctor Office &nbsp;•&nbsp; 2. Rajouri Dakbanglow – in front of the gate &nbsp;•&nbsp; 9 AM to 5 PM &nbsp;•&nbsp; Limited slots – book now &nbsp;•&nbsp;</span>
+                <span class="mx-2">Facing a payment problem? Get your ticket offline at 1. University Campus – in front of Proctor Office &nbsp;•&nbsp; 2. Rajouri Dakbanglow – in front of the gate &nbsp;•&nbsp; 9 AM to 5 PM &nbsp;•&nbsp; Limited slots – book now &nbsp;•&nbsp;</span>
+            </div>
+        </div>
+
+        <!-- MAIN CONTENT BODY -->
+        <main class="px-4 pt-7 pb-6">
+
+            <!-- 3. HERO SECTION -->
+            <section class="text-center mb-7">
+                <div class="inline-block px-4 py-1 rounded-full border-[1.8px] border-[#111111] bg-white text-[11px] font-extrabold tracking-wider uppercase mb-3">
+                    BOOKING VERIFICATION
+                </div>
+                <h1 class="text-[31px] font-black tracking-tight text-[#111111] leading-none mb-3">
+                    TAKEOVER • 2026
+                </h1>
+                <div class="w-16 h-[3px] bg-[#F46B76] mx-auto rounded-full mb-3.5"></div>
+                <p class="text-[15.5px] text-[#555555] font-medium leading-snug max-w-[310px] mx-auto">
+                    Check the latest booking status and ticket availability.
+                </p>
+            </section>
+
+            <!-- 4. GREEN TICKET APPROVED CARD -->
+            <section class="bg-[#E8F8EC] border-2 border-[#1B7A3E] rounded-[20px] brutal-shadow p-5 mb-6">
+                <div class="inline-block px-4 py-1 rounded-full border-[1.8px] border-[#1B7A3E] bg-[#E8F8EC] text-[#1B7A3E] text-[13px] font-extrabold mb-3.5">
+                    Approved
+                </div>
+
+                <h2 class="text-[22px] font-black text-[#111111] leading-[1.2] tracking-tight uppercase mb-3.5">
+                    YOUR TICKET HAS BEEN APPROVED!
+                </h2>
+
+                <p class="text-[14.5px] text-[#222222] leading-[1.58] font-normal mb-5">
+                    The TAKEOVER 2026 organising committee has approved your booking and released your event ticket. Your ticket is ready to download. Keep it accessible and present it at the event entry gate for verification. Contact support if you have questions about your payment or documents.
+                </p>
+
+                <button onclick="downloadTicketImage()" id="downloadBtn" class="px-6 py-3 rounded-full bg-[#F46B76] border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[#111111] font-extrabold text-[15px] inline-flex items-center gap-2">
+                    <span>Download Ticket</span>
+                </button>
+            </section>
+
+            <!-- 5. VALID FOR ENTRY / BOOKING DETAILS CARD -->
+            <section class="bg-white border-2 border-[#111111] rounded-[20px] brutal-shadow p-5 mb-7">
+                <!-- Top Status Header Row -->
+                <div class="flex items-start gap-3.5 mb-4">
+                    <!-- Green Checkmark Circle -->
+                    <div class="w-10 h-10 rounded-full border-[2.5px] border-[#1B7A3E] flex items-center justify-center flex-shrink-0 mt-1 text-[#1B7A3E]">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="inline-block px-3.5 py-0.5 rounded-full bg-[#F46B76] border-[1.8px] border-[#111111] text-[11px] font-extrabold tracking-wide uppercase text-[#111111] mb-1.5">
+                            APPROVED • TICKET READY
+                        </div>
+                        <h3 class="text-[21px] font-black text-[#111111] leading-tight">
+                            Valid for entry
+                        </h3>
+                    </div>
+                </div>
+
+                <!-- Attendee Name -->
+                <div class="text-[17.5px] font-extrabold text-[#111111] mb-4">
+                    izmamali shah
+                </div>
+
+                <hr class="border-gray-200 mb-4">
+
+                <!-- Event Metadata Fields -->
+                <div class="space-y-3.5 mb-4">
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Event</div>
+                        <div class="text-[15px] font-bold text-[#111111] leading-snug">
+                            TAKEOVER - 2026 · Sufi Night &amp; Celebrity Concert
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Ticket type</div>
+                        <div class="text-[15px] font-bold text-[#111111]">
+                            BGSBU Students
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                <line x1="16" y1="2" x2="16" y2="6"></line>
+                                <line x1="8" y1="2" x2="8" y2="6"></line>
+                                <line x1="3" y1="10" x2="21" y2="10"></line>
+                            </svg>
+                            <span>Valid dates</span>
+                        </div>
+                        <div class="text-[15px] font-bold text-[#111111] leading-snug">
+                            15 December 2026, 16 December 2026, 17 December 2026
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5 flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                                <circle cx="12" cy="10" r="3"></circle>
+                            </svg>
+                            <span>Venue</span>
+                        </div>
+                        <div class="text-[15px] font-bold text-[#111111]">
+                            BGSBU Campus, Rajouri
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200 mb-4">
+
+                <!-- Registration Details -->
+                <h4 class="text-[16px] font-extrabold text-[#111111] mb-3.5">
+                    Registration details
+                </h4>
+
+                <div class="space-y-3.5 mb-4">
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Booking reference</div>
+                        <div class="text-[15px] font-extrabold text-[#111111] tracking-wide">TKV26-SV6M45</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Ticket ID</div>
+                        <div class="text-[15px] font-extrabold text-[#111111] tracking-wide">TKT-CZLRLXQJMSDYR7</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Email</div>
+                        <div class="text-[15px] font-bold text-[#111111] break-all">izmamalishah85@gmail.com</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Contact</div>
+                        <div class="text-[15px] font-extrabold text-[#111111]">9186121479</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Institution</div>
+                        <div class="text-[15px] font-bold text-[#111111] leading-snug">
+                            Baba Ghulam Shah Badshah University (BGSBU)
+                        </div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Department</div>
+                        <div class="text-[15px] font-bold text-[#111111]">Management studies</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Roll / enrollment number</div>
+                        <div class="text-[15px] font-extrabold text-[#111111]">18UGBBA25</div>
+                    </div>
+
+                    <div>
+                        <div class="text-[13px] font-semibold text-[#777777] mb-0.5">Document verification</div>
+                        <div class="text-[15px] font-bold text-[#111111]">Pending</div>
+                    </div>
+                </div>
+
+                <hr class="border-gray-200 mb-3.5">
+
+                <!-- Footer Row with Ticket/QR Icon -->
+                <div class="flex items-center gap-2 text-[14px]">
+                    <svg class="w-4 h-4 text-[#111111]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                        <path d="m9 12 2 2 4-4"></path>
+                    </svg>
+                    <span class="font-semibold text-[#555555]">Code:</span>
+                    <span class="font-mono-code font-bold text-[#111111] tracking-wide">TKV26-M9X4KT</span>
+                </div>
+            </section>
+
+            <!-- 6. YOUR VERIFIED TICKET SECTION -->
+            <section class="mb-7">
+                <h3 class="text-[20px] font-black text-[#111111] mb-3.5">
+                    Your verified ticket
+                </h3>
+
+                <!-- Replaced visual ticket block with third image -->
+                <div id="visualTicketCard" class="mb-4 select-none">
+                    <img id="verifiedTicketImg" src="data:image/png;base64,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" alt="Verified Ticket for izmam ali shah - TAKEOVER 2026" class="w-full h-auto rounded-[12px] border border-gray-200 shadow-md object-contain">
+                </div>
+
+                <!-- Emailed Copy Confirmation Box -->
+                <div class="bg-[#FAFAFA] border border-gray-300 rounded-[16px] p-4 text-[14.5px] text-[#222222] leading-relaxed">
+                    A copy of this ticket was emailed to <span class="font-medium text-[#111111]">izmamalishah85@gmail.com.</span>
+                </div>
+            </section>
+
+            <!-- 7. SUPPORT TEAM CARD -->
+            <section id="supportSection" class="bg-white border-2 border-[#111111] rounded-[20px] brutal-shadow p-5 mb-4">
+                <h3 class="text-[22px] font-black text-[#111111] leading-[1.2] tracking-tight uppercase mb-3">
+                    NEED HELP? CONTACT OUR SUPPORT TEAM
+                </h3>
+
+                <p class="text-[14.5px] text-[#666666] leading-[1.58] mb-4">
+                    Facing an issue with your booking, payment, documents or ticket? Our TAKEOVER 2026 support team is here to assist you. Contact us directly or submit your concern through our official support form.
+                </p>
+
+                <div class="mb-4">
+                    <div class="text-[14.5px] font-bold text-[#111111]">Keep your booking reference ready:</div>
+                    <div class="text-[15.5px] font-black text-[#111111] tracking-wide mt-0.5">TKV26-SV6M45</div>
+                </div>
+
+                <!-- Five Support Phone Rows -->
+                <div class="space-y-3 mb-5">
+                    <!-- Phone 1 -->
+                    <div class="flex items-center justify-between border border-gray-300 rounded-[16px] px-3.5 py-2.5 bg-white">
+                        <a href="tel:9596593449" class="flex items-center gap-3 text-[#111111]">
+                            <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span class="font-bold text-[15px] underline decoration-[1.5px] underline-offset-4">9596593449</span>
+                        </a>
+                        <button onclick="copyPhoneNumber('9596593449', this)" class="px-4 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[13px] font-extrabold text-[#111111] inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Phone 2 -->
+                    <div class="flex items-center justify-between border border-gray-300 rounded-[16px] px-3.5 py-2.5 bg-white">
+                        <a href="tel:7298080848" class="flex items-center gap-3 text-[#111111]">
+                            <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span class="font-bold text-[15px] underline decoration-[1.5px] underline-offset-4">7298080848</span>
+                        </a>
+                        <button onclick="copyPhoneNumber('7298080848', this)" class="px-4 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[13px] font-extrabold text-[#111111] inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Phone 3 -->
+                    <div class="flex items-center justify-between border border-gray-300 rounded-[16px] px-3.5 py-2.5 bg-white">
+                        <a href="tel:9103952289" class="flex items-center gap-3 text-[#111111]">
+                            <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span class="font-bold text-[15px] underline decoration-[1.5px] underline-offset-4">9103952289</span>
+                        </a>
+                        <button onclick="copyPhoneNumber('9103952289', this)" class="px-4 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[13px] font-extrabold text-[#111111] inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Phone 4 -->
+                    <div class="flex items-center justify-between border border-gray-300 rounded-[16px] px-3.5 py-2.5 bg-white">
+                        <a href="tel:9596915648" class="flex items-center gap-3 text-[#111111]">
+                            <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span class="font-bold text-[15px] underline decoration-[1.5px] underline-offset-4">9596915648</span>
+                        </a>
+                        <button onclick="copyPhoneNumber('9596915648', this)" class="px-4 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[13px] font-extrabold text-[#111111] inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+
+                    <!-- Phone 5 -->
+                    <div class="flex items-center justify-between border border-gray-300 rounded-[16px] px-3.5 py-2.5 bg-white">
+                        <a href="tel:8899798635" class="flex items-center gap-3 text-[#111111]">
+                            <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                            </svg>
+                            <span class="font-bold text-[15px] underline decoration-[1.5px] underline-offset-4">8899798635</span>
+                        </a>
+                        <button onclick="copyPhoneNumber('8899798635', this)" class="px-4 py-1.5 rounded-full bg-white border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[13px] font-extrabold text-[#111111] inline-flex items-center gap-1.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                            </svg>
+                            <span>Copy</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Full-Width Coral-Red REPORT A PROBLEM Button -->
+                <button onclick="openModal('reportModal')" class="w-full py-3.5 rounded-full bg-[#F46B76] border-2 border-[#111111] brutal-shadow-sm brutal-btn text-[#111111] font-extrabold text-[15px] tracking-wide uppercase">
+                    REPORT A PROBLEM
+                </button>
+            </section>
+
+        </main>
+
+        <!-- 7B. DARK FOOTER SECTION (From latest screenshots) -->
+        <footer class="bg-[#232325] text-white border-t-[2.5px] border-[#F46B76] px-5 pt-8 pb-12">
+            <!-- Stylized White/Light-Gray Take OVER 2026 Logo -->
+            <div class="mb-4 select-none">
+                <svg width="165" height="46" viewBox="0 0 175 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Curved Light-Blue/Lavender Arrow from Take to OVER -->
+                    <path d="M12 15C25 5 45 5 57 14" stroke="#818CF8" stroke-width="2.4" stroke-linecap="round"/>
+                    <path d="M53 10L58 14.5L51.5 16.5" stroke="#818CF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                    
+                    <!-- Cursive White 'Take' -->
+                    <text x="8" y="30" fill="#FFFFFF" font-family="'Brush Script MT', 'Segoe Script', cursive" font-style="italic" font-weight="700" font-size="20">Take</text>
+                    
+                    <!-- Bold White 'OVER' -->
+                    <text x="52" y="29" fill="#FFFFFF" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="17" letter-spacing="-0.4">OVER</text>
+                    
+                    <!-- Coral-Red '2026' -->
+                    <text x="99" y="29" fill="#F46B76" font-family="'Plus Jakarta Sans', sans-serif" font-weight="900" font-size="17" letter-spacing="-0.4">2026</text>
+                    
+                    <!-- Small Red Grid Squares Top Right -->
+                    <rect x="142" y="9" width="4" height="4" rx="0.6" fill="#FB7185"/>
+                    <rect x="148" y="9" width="4" height="4" rx="0.6" fill="#F43F5E"/>
+                    <rect x="154" y="9" width="4" height="4" rx="0.6" fill="#E11D48"/>
+                    <rect x="148" y="15" width="4" height="4" rx="0.6" fill="#FDA4AF"/>
+                    <rect x="154" y="15" width="4" height="4" rx="0.6" fill="#FB7185"/>
+
+                    <!-- Curved Coral-Red Underline -->
+                    <path d="M53 35C82 37.5 116 37 146 33" stroke="#F46B76" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <!-- Event Description -->
+            <p class="text-[14.5px] text-[#D4D4D8] leading-[1.6] font-normal mb-5">
+                Sufi Night &amp; Celebrity Concert · A celebration of talent, culture, creativity and youth.
+            </p>
+
+            <!-- Three Dark Rounded Date Pill Badges (2 on top, 1 below) -->
+            <div class="flex flex-wrap gap-2.5 mb-5">
+                <span class="px-4 py-1.5 rounded-full bg-[#323235] border border-[#454549] text-[13px] font-semibold text-[#F4F4F5]">
+                    15 December 2026
+                </span>
+                <span class="px-4 py-1.5 rounded-full bg-[#323235] border border-[#454549] text-[13px] font-semibold text-[#F4F4F5]">
+                    16 December 2026
+                </span>
+                <span class="px-4 py-1.5 rounded-full bg-[#323235] border border-[#454549] text-[13px] font-semibold text-[#F4F4F5]">
+                    17 December 2026
+                </span>
+            </div>
+
+            <!-- Campus Location Line -->
+            <div class="flex items-center gap-2.5 text-[14.5px] text-[#E4E4E7] font-medium mb-7">
+                <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>BGSBU Campus, Rajouri</span>
+            </div>
+
+            <!-- HOST INSTITUTION Block -->
+            <div class="flex items-center gap-4 mb-4">
+                <!-- White Rounded-Square Badge with BGSBU Emblem -->
+                <div class="w-[74px] h-[74px] rounded-[18px] bg-white p-2 flex items-center justify-center flex-shrink-0 shadow-sm">
+                    <svg viewBox="0 0 72 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Outer Circular Text Ring -->
+                        <circle cx="36" cy="38" r="32" fill="none" stroke="#1E3A5F" stroke-width="1.5" stroke-dasharray="2 1.5"/>
+                        <!-- Central Crest Shield -->
+                        <path d="M36 12C24 12 17 19 17 31V46C17 57 36 66 36 66C36 66 55 57 55 46V31C55 19 48 12 36 12Z" fill="#FFFFFF" stroke="#1E3A5F" stroke-width="2.5"/>
+                        <path d="M36 16C26 16 21 22 21 31V44C21 53 36 61 36 61C36 61 51 53 51 44V31C51 22 46 16 36 16Z" fill="#E0F2FE" stroke="#15803D" stroke-width="1.8"/>
+                        <!-- Rising Sun & Mountain Peaks -->
+                        <circle cx="36" cy="27" r="4.5" fill="#FACC15"/>
+                        <path d="M23 44L31 30L37 39L42 32L49 44H23Z" fill="#1E3A5F"/>
+                        <!-- Open Book / Minaret Emblem -->
+                        <rect x="31.5" y="40" width="9" height="13" rx="1" fill="#FFFFFF" stroke="#111827" stroke-width="1.2"/>
+                        <line x1="36" y1="40" x2="36" y2="53" stroke="#111827" stroke-width="1"/>
+                        <!-- Green Bottom Ribbon -->
+                        <path d="M16 58C24 65 48 65 56 58" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <div>
+                    <div class="text-[11.5px] font-extrabold tracking-[0.12em] uppercase text-[#F46B76] mb-1">
+                        HOST INSTITUTION
+                    </div>
+                    <h4 class="text-[19px] font-extrabold text-white leading-[1.22] tracking-tight">
+                        Baba Ghulam Shah Badshah University
+                    </h4>
+                </div>
+            </div>
+
+            <!-- University Description Paragraph -->
+            <p class="text-[14px] text-[#D4D4D8] leading-[1.62] font-normal mb-5">
+                A premier institution dedicated to excellence in education, research, and innovation. Established in 2002, BGSBU provides quality education to students from diverse backgrounds.
+            </p>
+
+            <!-- Full Address Line -->
+            <div class="flex items-start gap-2.5 text-[14px] text-[#E4E4E7] leading-[1.45]">
+                <svg class="w-4 h-4 text-[#F46B76] flex-shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span>Dhanore Jarallan, Rajouri, Jammu &amp; Kashmir - 185234</span>
+            </div>
+        </footer>
+
+        <!-- 8A. FLOATING SUPPORT HEADSET BUTTON -->
+        <div class="fixed bottom-[76px] right-4 sm:right-[calc(50%-204px)] z-40">
+            <button onclick="scrollToSupport()" class="w-12 h-12 rounded-full bg-[#F46B76] border-2 border-[#111111] brutal-shadow-sm brutal-btn flex items-center justify-center text-[#111111]" aria-label="Contact Support">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- 8B. FIXED BOTTOM NAVIGATION BAR -->
+        <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] bg-white border-t border-gray-200 z-40 px-2 py-1.5">
+            <div class="grid grid-cols-5 items-center text-center">
+                <!-- Home -->
+                <button onclick="switchTab(this, 'Home')" class="nav-tab flex flex-col items-center justify-center py-1 text-[#666666] hover:text-[#111111]">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                    </svg>
+                    <span class="text-[11px] font-semibold">Home</span>
+                </button>
+
+                <!-- Artists -->
+                <button onclick="switchTab(this, 'Artists')" class="nav-tab flex flex-col items-center justify-center py-1 text-[#666666] hover:text-[#111111]">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m12 8-9.04 9.06a2.82 2.82 0 1 0 3.98 3.98L16 12"></path>
+                        <circle cx="17" cy="7" r="5"></circle>
+                    </svg>
+                    <span class="text-[11px] font-semibold">Artists</span>
+                </button>
+
+                <!-- Join -->
+                <button onclick="switchTab(this, 'Join')" class="nav-tab flex flex-col items-center justify-center py-1 text-[#666666] hover:text-[#111111]">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"></path>
+                    </svg>
+                    <span class="text-[11px] font-semibold">Join</span>
+                </button>
+
+                <!-- Gallery -->
+                <button onclick="switchTab(this, 'Gallery')" class="nav-tab flex flex-col items-center justify-center py-1 text-[#666666] hover:text-[#111111]">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect>
+                        <circle cx="9" cy="9" r="2"></circle>
+                        <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path>
+                    </svg>
+                    <span class="text-[11px] font-semibold">Gallery</span>
+                </button>
+
+                <!-- Verify (Active in Coral-Red #F46B76) -->
+                <button onclick="switchTab(this, 'Verify')" class="nav-tab flex flex-col items-center justify-center py-1 text-[#F46B76]">
+                    <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="5" height="5" x="3" y="3" rx="1"></rect>
+                        <rect width="5" height="5" x="16" y="3" rx="1"></rect>
+                        <rect width="5" height="5" x="3" y="16" rx="1"></rect>
+                        <path d="M21 16h-3a2 2 0 0 0-2 2v3"></path>
+                        <path d="M21 21v.01"></path>
+                        <path d="M12 7v3a2 2 0 0 1-2 2H7"></path>
+                        <path d="M3 12h.01"></path>
+                        <path d="M12 3h.01"></path>
+                        <path d="M12 16v.01"></path>
+                        <path d="M16 12h1"></path>
+                        <path d="M21 12v.01"></path>
+                        <path d="M12 21v-1"></path>
+                    </svg>
+                    <span class="text-[11px] font-bold">Verify</span>
+                </button>
+            </div>
+        </nav>
+
+    </div>
+
+    <!-- TOAST NOTIFICATION BANNER -->
+    <div id="toastBanner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden bg-[#111111] text-white px-4 py-2.5 rounded-full text-[13px] font-bold shadow-lg border border-gray-700 transition-opacity duration-200">
+        Copied to clipboard!
+    </div>
+
+    <!-- REPORT A PROBLEM MODAL -->
+    <div id="reportModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#111111] rounded-[20px] brutal-shadow-lg w-full max-w-[390px] p-5 relative">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-[18px] font-black uppercase text-[#111111]">Report a Problem</h3>
+                <button onclick="closeModal('reportModal')" class="w-8 h-8 rounded-full border-2 border-[#111111] flex items-center justify-center font-bold text-sm hover:bg-gray-100">✕</button>
+            </div>
+            <p class="text-[13.5px] text-gray-600 mb-3">
+                Booking Reference: <span class="font-bold text-[#111111]">TKV26-SV6M45</span>
+            </p>
+            <form onsubmit="submitProblemReport(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[12px] font-bold uppercase text-gray-700 mb-1">Issue Category</label>
+                    <select class="w-full border-2 border-[#111111] rounded-xl px-3 py-2 text-[14px] font-semibold bg-white">
+                        <option>Document Verification Pending</option>
+                        <option>Ticket Download / QR Issue</option>
+                        <option>Name / Details Correction</option>
+                        <option>Payment Confirmation</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[12px] font-bold uppercase text-gray-700 mb-1">Describe your concern</label>
+                    <textarea required rows="3" placeholder="Enter details here..." class="w-full border-2 border-[#111111] rounded-xl px-3 py-2 text-[14px]"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-[#F46B76] border-2 border-[#111111] brutal-shadow-sm brutal-btn font-extrabold text-[14px] uppercase">
+                    Submit Ticket Support Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+        <div class="bg-white border-2 border-[#111111] rounded-[20px] brutal-shadow-lg w-full max-w-[370px] p-5 relative">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="text-[18px] font-black uppercase text-[#111111]">Attendee Login</h3>
+                <button onclick="closeModal('loginModal')" class="w-8 h-8 rounded-full border-2 border-[#111111] flex items-center justify-center font-bold text-sm hover:bg-gray-100">✕</button>
+            </div>
+            <p class="text-[13.5px] text-gray-600 mb-4">
+                Sign in with your registered email or booking reference (<span class="font-bold text-[#111111]">TKV26-SV6M45</span>) to manage your TAKEOVER 2026 pass.
+            </p>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+                <div>
+                    <label class="block text-[12px] font-bold uppercase text-gray-700 mb-1">Email or Phone</label>
+                    <input type="text" value="izmamalishah85@gmail.com" required class="w-full border-2 border-[#111111] rounded-xl px-3 py-2 text-[14px] font-medium">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-full bg-[#FFC700] border-2 border-[#111111] brutal-shadow-sm brutal-btn font-extrabold text-[14px] uppercase">
+                    Continue
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Hidden Canvas for Generating High-Res Downloadable Ticket PNG -->
+    <canvas id="ticketCanvas" width="1200" height="540" class="hidden"></canvas>
+
+    <script>
+        // Show Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toastBanner');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimeout);
+            window.toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // Copy Phone Number using execCommand fallback for iFrame reliability
+        function copyPhoneNumber(number, btnElement) {
+            const tempInput = document.createElement('input');
+            tempInput.value = number;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            tempInput.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy fallback error:', err);
+            }
+            document.body.removeChild(tempInput);
+
+            // Button visual feedback
+            const span = btnElement.querySelector('span');
+            const originalText = span.textContent;
+            span.textContent = 'Copied!';
+            btnElement.classList.add('bg-[#E8F8EC]');
+            showToast(`Copied ${number} to clipboard!`);
+
+            setTimeout(() => {
+                span.textContent = originalText;
+                btnElement.classList.remove('bg-[#E8F8EC]');
+            }, 1800);
+        }
+
+        // Smooth scroll to Support Team Card
+        function scrollToSupport() {
+            const el = document.getElementById('supportSection');
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Bottom Navigation Tab Interaction
+        function switchTab(clickedTab, tabName) {
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('text-[#F46B76]');
+                tab.classList.add('text-[#666666]');
+                const label = tab.querySelector('span');
+                if (label) label.classList.replace('font-bold', 'font-semibold');
+            });
+
+            clickedTab.classList.remove('text-[#666666]');
+            clickedTab.classList.add('text-[#F46B76]');
+            const activeLabel = clickedTab.querySelector('span');
+            if (activeLabel) activeLabel.classList.replace('font-semibold', 'font-bold');
+
+            if (tabName === 'Verify') {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                showToast(`TAKEOVER 2026 • ${tabName} section`);
+            }
+        }
+
+        // Modal Helpers
+        function openModal(id) {
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function submitProblemReport(e) {
+            e.preventDefault();
+            closeModal('reportModal');
+            showToast('Support request submitted for TKV26-SV6M45!');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            closeModal('loginModal');
+            showToast('Verified session active: izmamali shah');
+        }
+
+        // Download Embedded Third Image Ticket PNG
+        function downloadTicketImage() {
+            const btn = document.getElementById('downloadBtn');
+            const btnSpan = btn.querySelector('span');
+            btnSpan.textContent = 'Downloading Ticket...';
+
+            const imgEl = document.getElementById('verifiedTicketImg');
+            try {
+                const link = document.createElement('a');
+                link.download = 'TAKEOVER-2026-Ticket-izmam-ali-shah.png';
+                link.href = imgEl.src;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                showToast('Ticket downloaded (TAKEOVER-2026-Ticket-izmam-ali-shah.png)');
+            } catch (e) {
+                showToast('Ticket ready! Save from preview.');
+            }
+
+            setTimeout(() => {
+                btnSpan.textContent = 'Download Ticket';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
